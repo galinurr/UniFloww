@@ -26,8 +26,8 @@ services:
       # The SECRET_KEY fallback is for local development only:
       # ProductionConfig refuses keys that start with "dev-".
       SECRET_KEY: ${SECRET_KEY:-dev-only-insecure-key-change-me}
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
-      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-haiku-4-5-20251001}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
       SEED_STAFF_PASSWORD: ${SEED_STAFF_PASSWORD:-}
       SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
       STUDENT_EMAIL_DOMAIN: ${STUDENT_EMAIL_DOMAIN:-sdu.edu.kz}
