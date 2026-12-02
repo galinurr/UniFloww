@@ -6,8 +6,8 @@ python-dotenv>=1.0,<2
 pdfplumber==0.11.9
 python-docx==1.2.0
 gunicorn>=23,<24
-# optional LLM provider (used only when ANTHROPIC_API_KEY is set)
-anthropic>=0.40
+# optional LLM provider (used only when GEMINI_API_KEY is set)
+google-genai>=1.0
 # tests
 pytest==9.1.1
 reportlab==4.4.10
