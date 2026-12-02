@@ -10,7 +10,7 @@ JSON-файлов и папки `uploads/` в проекте больше нет
 
 ## Стек
 Flask 3 · PostgreSQL 16 · Flask-SQLAlchemy · Flask-Migrate (Alembic) · psycopg 3 · pdfplumber · python-docx ·
-vanilla JS · pytest · Docker Compose · gunicorn. Опционально — Anthropic API.
+vanilla JS · pytest · Docker Compose · gunicorn. Опционально — Google Gemini API.
 
 ## Быстрый старт (Docker, рекомендовано)
 ```bash
@@ -59,8 +59,9 @@ flask run
 | `DATABASE_URL` | `postgresql+psycopg://user:pass@host:5432/db` (формат `postgres://` от Render/Neon конвертируется автоматически) |
 | `TEST_DATABASE_URL` | отдельная БД для pytest |
 | `SEED_STAFF_EMAIL/PASSWORD`, `SEED_ADMIN_EMAIL/PASSWORD` | аккаунты для `flask seed` (в production пароли обязательны) |
-| `ANTHROPIC_API_KEY` | пусто → rule-based AI; задан → LLM с fallback на правила |
-| `ANTHROPIC_MODEL`, `AI_CONFIDENCE_THRESHOLD` | модель и порог уверенности (по умолчанию 0.5) |
+| `GEMINI_API_KEY` | бесплатный ключ Google Gemini (https://aistudio.google.com/apikey); пусто → rule-based AI; задан → Gemini с fallback на правила |
+| `GEMINI_MODEL` | модель Gemini (по умолчанию `gemini-2.5-flash`) |
+| `AI_CONFIDENCE_THRESHOLD` | порог уверенности классификации (по умолчанию 0.5) |
 
 ## Регистрация и подтверждение email
 - **Студент** регистрируется только с почтой университета: `…@sdu.edu.kz` или поддомен (`…@stu.sdu.edu.kz`).
@@ -153,7 +154,7 @@ keywords 4, title 3, category 2, description 1, бонус за точное с�
 
 **Ассистент** (`ai/assistant.py`):
 - **rules** (без ключа): возвращается ответ наиболее подходящей записи базы знаний как есть — ничего не генерируется.
-- **llm** (`ANTHROPIC_API_KEY`): Claude отвечает на языке вопроса **только** по записям базы. Ответ принимается,
+- **llm** (`GEMINI_API_KEY`): Gemini отвечает на языке вопроса **только** по записям базы. Ответ принимается,
   если ссылается на существующие записи и не содержит чисел, которых нет в этих записях; иначе — fallback на rules.
   LLM не может «спрятать» запись, которую нашли правила.
 - Вопрос вне темы → `off_topic`; про университет, но ответа в базе нет → `no_answer` (совет обратиться в офис).
@@ -164,7 +165,7 @@ keywords 4, title 3, category 2, description 1, бонус за точное с�
 1. **Neon**: создать проект → скопировать connection string (`postgresql://…?sslmode=require`).
 2. **Render** → New → Web Service → репозиторий, Runtime **Docker** (Dockerfile уже есть).
 3. Environment: `APP_ENV=production`, `SECRET_KEY` (64 hex-символа), `DATABASE_URL` (строка Neon),
-   `SEED_STAFF_PASSWORD`, `SEED_ADMIN_PASSWORD`, при желании `ANTHROPIC_API_KEY`.
+   `SEED_STAFF_PASSWORD`, `SEED_ADMIN_PASSWORD`, при желании `GEMINI_API_KEY`.
 4. Deploy. Entrypoint применит миграции и seed, затем gunicorn слушает `$PORT`.
 Можно использовать и Render PostgreSQL — достаточно подставить его Internal Database URL.
 
@@ -176,7 +177,7 @@ keywords 4, title 3, category 2, description 1, бонус за точное с�
 | `summarize(text)` | `[bullets]` |
 
 - **rules** (по умолчанию): ключевые слова и regex на RU/KZ/EN. Детерминированно, офлайн, тесты без API-ключа.
-- **llm** (если задан `ANTHROPIC_API_KEY`): ответ проверяется; при ошибке API или невалидном ответе — fallback на rules.
+- **llm** (если задан `GEMINI_API_KEY`): ответ проверяется; при ошибке API или невалидном ответе — fallback на rules.
   Значения полей, которых нет в тексте документа, отбрасываются; пункты summary с числами, которых нет в тексте, удаляются.
 - Уверенность ниже порога → тип `other`. Метод (`rules`/`llm`) сохраняется в БД.
 - Summary в режиме rules — экстрактивный: каждый пункт — предложение из самого документа.
