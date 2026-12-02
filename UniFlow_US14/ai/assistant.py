@@ -27,7 +27,7 @@ For a follow-up about documents or steps the rules answer lists exactly those.
 
 * rules (default, offline): the best-matching FAQ entry (ai/search.py) is
   returned as is — nothing is generated, so nothing can be invented.
-* llm (when ANTHROPIC_API_KEY is set): Claude answers in the user's language
+* llm (when GEMINI_API_KEY is set): Gemini answers in the user's language
   using ONLY the entries. The answer is accepted only if it cites existing
   entries and every number in it occurs in those entries; otherwise, or if
   the API fails, the rule-based answer is used. The LLM can rephrase and
