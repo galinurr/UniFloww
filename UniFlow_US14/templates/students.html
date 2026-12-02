@@ -1,0 +1,28 @@
+{% extends "app_base.html" %}
+{% block title %}Students{% endblock %}
+{% block main %}
+<div class="panel-top">
+  <div><div class="eyebrow">ADMINISTRATION</div><h2>Students</h2></div>
+  <a class="btn sm" href="{{ url_for('students.add_student') }}">Add student</a>
+</div>
+<div class="student-total"><strong>{{ total_students }}</strong><span>student accounts</span></div>
+<form class="student-search" method="get">
+  <input class="f" name="q" value="{{ search }}" maxlength="120" placeholder="Search by name or university email" aria-label="Search students">
+  <button class="btn sec sm">Search</button>
+  {% if search %}<a class="btn sec sm" href="{{ url_for('students.student_list') }}">Clear</a>{% endif %}
+</form>
+<div class="student-table">
+  <div class="student-row student-header"><span>Student</span><span>Uploaded documents</span><span>Submitted requests</span></div>
+  {% for student, document_count, request_count in page.items %}
+  <a class="student-row" href="{{ url_for('students.student_detail', student_id=student.id) }}">
+    <span><strong>{{ student.full_name }}</strong><small>{{ student.email }}</small></span>
+    <span>{{ document_count }}</span><span>{{ request_count }}</span>
+  </a>
+  {% else %}<p class="empty">{% if search %}No students match this search.{% else %}No student accounts yet.{% endif %}</p>{% endfor %}
+</div>
+<nav class="student-pages" aria-label="Student list pages">
+  {% if page.has_prev %}<a class="btn sec sm" href="{{ url_for('students.student_list', page=page.prev_num, q=search) }}">Previous</a>{% endif %}
+  <span>Page {{ page.page }} of {{ page.pages or 1 }}</span>
+  {% if page.has_next %}<a class="btn sec sm" href="{{ url_for('students.student_list', page=page.next_num, q=search) }}">Next</a>{% endif %}
+</nav>
+{% endblock %}

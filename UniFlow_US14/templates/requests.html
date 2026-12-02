@@ -1,0 +1,55 @@
+{% extends "app_base.html" %}
+{% block title %}{% if mode == 'new' %}New request{% else %}My requests{% endif %}{% endblock %}
+{% block main %}
+  <div id="req-root" data-mode="{{ mode }}" data-form="{{ form_code }}">
+  {% if mode == 'new' %}
+    <div class="panel-top">
+      <div>
+        <div class="eyebrow">REQUESTS</div>
+        <h2>Submit a request</h2>
+      </div>
+      <a class="btn sec sm" href="{{ url_for('pages.requests_page') }}">My requests</a>
+    </div>
+    <p class="hint">Attach the completed, signed form and the supporting documents it needs. UniFlow checks the form for missing information and sends the request to the right office automatically.</p>
+
+    <div class="field-row">
+      <label class="req-lab" for="form-pick">Form</label>
+      <select class="f" id="form-pick" aria-describedby="form-desc"><option value="">Loading forms…</option></select>
+      <p class="muted small" id="form-desc"></p>
+    </div>
+
+    <form id="req-form" novalidate hidden>
+      <div class="slots" id="slots"></div>
+
+      <div class="slot extra">
+        <div class="slot-head"><b>Additional documents</b><span class="tag">optional</span></div>
+        <input type="file" id="extra" multiple accept=".pdf,.docx,.jpg,.jpeg,.png" aria-label="Additional documents">
+      </div>
+
+      <label class="req-lab" for="comment">Comment for the office <span class="muted">(optional)</span></label>
+      <textarea class="f area" id="comment" maxlength="1000" rows="3" placeholder="Anything the office should know"></textarea>
+
+      <p class="fine left" id="limits"></p>
+      <div class="acts">
+        <button class="btn sec" id="check-btn" type="button">Check before submitting</button>
+        <button class="btn" id="submit-btn" type="submit">Submit request</button>
+      </div>
+      <div class="check-box" id="check-box" hidden aria-live="polite"></div>
+    </form>
+    <div class="msg" id="rmsg" role="status" aria-live="polite"></div>
+    <div class="done" id="done" hidden></div>
+  {% else %}
+    <div class="panel-top">
+      <div>
+        <div class="eyebrow">REQUESTS</div>
+        <h2>My requests</h2>
+      </div>
+      <a class="btn sm" href="{{ url_for('pages.new_request_page') }}">+ New request</a>
+    </div>
+    <p class="hint">Requests you sent to university offices and their status.</p>
+    <div class="tbl" id="req-table"><div class="empty">Loading…</div></div>
+    <div class="detail" id="req-detail" aria-live="polite"></div>
+  {% endif %}
+  </div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='requests.js') }}"></script>{% endblock %}

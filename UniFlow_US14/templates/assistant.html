@@ -1,0 +1,24 @@
+{% extends "app_base.html" %}
+{% block title %}Assistant{% endblock %}
+{% block main %}
+    <div class="panel-top">
+      <div>
+        <div class="eyebrow">AI ASSISTANT</div>
+        <h2>Ask about university procedures</h2>
+      </div>
+      <button class="btn sec sm" id="clear" type="button">Clear chat</button>
+    </div>
+    <p class="hint">Which documents are needed, what the steps are, where to submit. Answers come from the UniFlow knowledge base. You can ask follow-up questions — “What documents do I need for it?”</p>
+
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <div class="chips" id="suggest" aria-label="Example questions"></div>
+
+    <form id="ask-form" class="searchbar" novalidate>
+      <input class="f" id="question" maxlength="500" autocomplete="off"
+             placeholder="e.g. How do I take academic leave? / Как получить справку?" aria-label="Your question">
+      <button class="btn sm" id="send" type="submit">Send</button>
+    </form>
+    <div class="msg" id="amsg" role="status"></div>
+    <p class="fine left">Sample knowledge base prepared for the demo — confirm important details with the office.</p>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='assistant.js') }}"></script>{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "app_base.html" %}
+{% block title %}Document workflows{% endblock %}
+{% block main %}
+<div class="panel-top"><h2>Document workflows</h2><a class="btn sm" href="{{ url_for('.edit_rule') }}">Add rule</a></div>
+<p>The first active rule that matches assigns the department. Lower priority numbers run first. Changes apply to future submissions.</p>
+<div class="workflow-list">
+{% for rule in rules %}<article>
+<h3><a href="{{ url_for('.edit_rule', rule_id=rule.id) }}">{{ rule.name }}</a></h3>
+<p>Priority {{ rule.priority }} · {{ 'Active' if rule.is_active else 'Disabled' }} · {{ rule.department.name }}</p>
+<p>{% if rule.form_code %}Form: {{ rule.form_code }} {% endif %}{% if rule.category %}Category: {{ rule.category }} {% endif %}{% if rule.keywords %}Keywords: {{ rule.keywords|join(', ') }}{% endif %}</p></article>
+{% else %}<p class="empty">No routing rules configured.</p>{% endfor %}
+</div>
+{% endblock %}

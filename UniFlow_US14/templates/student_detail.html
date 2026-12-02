@@ -1,0 +1,44 @@
+{% extends "app_base.html" %}
+{% block title %}{{ student.full_name }}{% endblock %}
+{% block main %}
+<a href="{{ url_for('students.student_list') }}">← Students</a>
+<div class="panel-top"><div><div class="eyebrow">STUDENT ACCOUNT</div><h2>{{ student.full_name }}</h2><p class="muted">{{ student.email }}</p></div></div>
+{% for message in get_flashed_messages() %}<p class="student-message" role="status">{{ message }}</p>{% endfor %}
+<div class="student-total"><strong>{{ documents|length }}</strong><span>uploaded documents</span><strong>{{ requests|length }}</strong><span>submitted requests</span></div>
+
+<section class="student-section"><h3>Submitted requests</h3>
+{% for req in requests %}
+<article class="student-record">
+  <h4>{{ req.display_number }} · {{ req.form_title }}</h4>
+  <p>{{ req.department.name if req.department else 'Unassigned' }} · {{ req.status.value|replace('_',' ')|title }} · {{ req.submitted_at.strftime('%Y-%m-%d %H:%M UTC') }}</p>
+  {% if req.comment %}<p>{{ req.comment }}</p>{% endif %}
+  {% if req.history %}<details><summary>Status history</summary><ul>
+    {% for event in req.history %}<li>{{ event.new_status.value|replace('_',' ')|title }} · {{ event.created_at.strftime('%Y-%m-%d %H:%M UTC') }}{% if event.note %} · {{ event.note }}{% endif %}</li>{% endfor %}
+  </ul></details>{% endif %}
+  {% if req.attachments %}<ul>{% for file in req.attachments %}
+  <li><a href="{{ url_for('requests.download_attachment', req_id=req.id, att_id=file.id) }}">{{ file.label }} · {{ file.original_filename }}</a></li>
+  {% endfor %}</ul>{% endif %}
+</article>
+{% else %}<p class="empty">This student has not submitted any requests.</p>{% endfor %}
+</section>
+
+<section class="student-section"><h3>Uploaded documents</h3>
+{% for doc in documents %}
+<article class="student-record">
+  <h4><a href="{{ url_for('documents.get_file', doc_id=doc.id) }}">{{ doc.original_filename }}</a></h4>
+  <p>{{ doc.classification.doc_type|replace('_',' ')|title if doc.classification else 'Unclassified' }} · {{ doc.status.value|title }} · {{ doc.uploaded_at.strftime('%Y-%m-%d %H:%M UTC') }}</p>
+  <p>{{ 'Reviewed' if doc.reviewed_at else 'Not marked as reviewed' }}</p>
+</article>
+{% else %}<p class="empty">This student has not uploaded any documents.</p>{% endfor %}
+</section>
+
+<section class="student-delete">
+  <h3>Delete student account</h3>
+  <p>Deletion also removes this student's uploaded documents, requests and related records. This cannot be undone.</p>
+  <form method="post" action="{{ url_for('students.delete_student', student_id=student.id) }}" class="student-form">
+    <input type="hidden" name="token" value="{{ session.workflow_token }}">
+    <label>Type the student's email to confirm<input class="f" type="email" name="confirm_email" required autocomplete="off"></label>
+    <button class="btn danger">Delete student account</button>
+  </form>
+</section>
+{% endblock %}

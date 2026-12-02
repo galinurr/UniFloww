@@ -1,0 +1,20 @@
+{% extends "app_base.html" %}
+{% block title %}{{ req.display_number }}{% endblock %}
+{% block main %}
+<a href="{{ url_for('.inbox') }}">← Incoming requests</a>
+<h2>{{ req.display_number }} · {{ req.form_title }}</h2>
+<p>{{ sender.full_name }} · {{ sender.email }}</p>
+<p>{{ req.department.name if req.department else 'Unassigned' }} · {{ labels[req.status] }}</p>
+{% if req.comment %}<p>{{ req.comment }}</p>{% endif %}
+<h3>Attachments</h3><ul>
+{% for file in req.attachments %}<li>{{ file.label }} · <a href="{{ url_for('requests.download_attachment', req_id=req.id, att_id=file.id) }}">{{ file.original_filename }}</a></li>{% endfor %}</ul>
+<h3>Status history</h3><ol>{% for event in req.history %}<li>{{ event.created_at.strftime('%Y-%m-%d %H:%M %Z') }} · {{ labels[event.new_status] }}{% if event.note %} · {{ event.note }}{% endif %}</li>{% endfor %}</ol>
+{% for message in get_flashed_messages() %}<p role="alert">{{ message }}</p>{% endfor %}
+{% if transitions %}<h3>Update status</h3>
+<form method="post" class="workflow-form">
+<input type="hidden" name="token" value="{{ session.workflow_token }}">
+<label>New status<select name="status" class="f" required><option value="">Choose status</option>
+{% for s,label in labels.items() if s in transitions %}<option value="{{ s.value }}">{{ label }}</option>{% endfor %}</select></label>
+<label>Message to student (required when more information is needed)<textarea name="note" class="f" maxlength="1000"></textarea></label>
+<button class="btn">Update status</button></form>{% endif %}
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "app_base.html" %}
+{% block title %}Find a form{% endblock %}
+{% block main %}
+    <div class="eyebrow">FORMS</div>
+    <h2>Find the required form</h2>
+    <p class="hint">Describe what you need in your own words — English, Russian or Kazakh.</p>
+
+    <form id="form-search" class="searchbar" role="search" novalidate>
+      <input class="f" id="fq" maxlength="500" autocomplete="off"
+             placeholder="e.g. I want to take a break from my studies / справка для военкомата" aria-label="Describe the form you need">
+      <button class="btn sm" type="submit">Search</button>
+    </form>
+    <div class="chips" id="examples" aria-label="Examples">
+      <button type="button" class="chip">academic leave</button>
+      <button type="button" class="chip">справка с места учебы</button>
+      <button type="button" class="chip">жатақхана</button>
+      <button type="button" class="chip">failed exam retake</button>
+    </div>
+    <div class="msg" id="fmsg" role="status" aria-live="polite"></div>
+
+    <div class="tools"><h3 id="res-title">All forms</h3></div>
+    <div class="chips" id="cats" aria-label="Categories"></div>
+    <div class="form-list" id="results"><div class="empty">Loading…</div></div>
+    <p class="fine left">Sample data prepared for the demo — check the current version of a form with the office.</p>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='forms.js') }}"></script>{% endblock %}

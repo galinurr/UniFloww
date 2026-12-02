@@ -1,0 +1,52 @@
+{% extends "app_base.html" %}
+{% block title %}Smart search{% endblock %}
+{% block main %}
+    <div class="eyebrow">SMART SEARCH</div>
+    <h2>Search regulations, forms and your documents</h2>
+    <p class="hint">Ask in your own words — English, Russian or Kazakh. You don’t need to know the official terms.</p>
+
+    <section class="sx-hero" aria-label="Search">
+      <form id="sx-form" class="sx-box" role="search" novalidate>
+        <span class="sx-ico" aria-hidden="true">🔎</span>
+        <input id="sx-q" class="sx-input" type="search" maxlength="500" autocomplete="off" spellcheck="false"
+               placeholder="e.g. how do I extend my study deadline" aria-label="Describe what you are looking for"
+               aria-describedby="sx-error">
+        <button type="button" class="sx-clear" id="sx-clear" aria-label="Clear the search" hidden>✕</button>
+        <button class="btn" type="submit" id="sx-go">Search</button>
+      </form>
+      <div class="sx-error" id="sx-error" role="alert" hidden></div>
+      <div class="sx-examples" id="sx-examples" aria-label="Examples">
+        <span class="sx-ex-label">Try:</span>
+        <button type="button" class="chip">how do I extend my study deadline</button>
+        <button type="button" class="chip">I lost my student card</button>
+        <button type="button" class="chip">can I pay tuition in parts</button>
+        <button type="button" class="chip">справка для военкомата</button>
+        <button type="button" class="chip">жатақханаға орналасу</button>
+      </div>
+      <p class="sx-keys"><kbd>/</kbd> to focus · <kbd>Enter</kbd> to search</p>
+    </section>
+
+    <div id="sx-bar" class="sx-bar" hidden>
+      <div class="sx-tabs" id="sx-tabs" role="tablist" aria-label="Result types">
+        <button type="button" role="tab" class="sx-tab on" data-type="all" aria-selected="true">All <b>0</b></button>
+        <button type="button" role="tab" class="sx-tab" data-type="regulation" aria-selected="false">📘 Regulations <b>0</b></button>
+        <button type="button" role="tab" class="sx-tab" data-type="form" aria-selected="false">📋 Forms <b>0</b></button>
+        <button type="button" role="tab" class="sx-tab" data-type="document" aria-selected="false">📄 My documents <b>0</b></button>
+      </div>
+      <div class="sx-understood" id="sx-understood" hidden></div>
+    </div>
+
+    <div class="sx-status" id="sx-status" role="status" aria-live="polite"></div>
+    <div class="sx-results" id="sx-results"></div>
+
+    <section class="sx-intro" id="sx-intro">
+      <div class="sx-feat"><i>🧠</i><h4>Understands meaning</h4>
+        <p>“Extend a deadline” finds academic leave, retakes and payment plans — even though those pages never use the word “extend”.</p></div>
+      <div class="sx-feat"><i>🌍</i><h4>Three languages</h4>
+        <p>Write in English, Russian or Kazakh, or mix them. Word endings and typos are not a problem.</p></div>
+      <div class="sx-feat"><i>🔒</i><h4>Your documents stay yours</h4>
+        <p>Public regulations and forms are searched together with <em>your own</em> uploaded documents — nobody else’s.</p></div>
+    </section>
+    <p class="fine left">Regulations and forms are sample data prepared for the demo — check the current version with the office.</p>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='search.js') }}"></script>{% endblock %}

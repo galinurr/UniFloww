@@ -1,0 +1,32 @@
+{% extends "app_base.html" %}
+{% block title %}My History{% endblock %}
+{% block main %}
+<div class="panel-top">
+  <div><div class="eyebrow">US12 · DOCUMENT &amp; REQUEST HISTORY</div><h2>My History</h2></div>
+  <a class="btn sm" href="{{ url_for('pages.new_request_page') }}">+ New request</a>
+</div>
+<p class="hint">Find your previous university requests and uploaded documents in one place. Only you can access your history.</p>
+<div class="history-summary" aria-label="History totals">
+  <div class="history-stat"><strong id="history-count-all">—</strong><span>Total records</span></div>
+  <div class="history-stat"><strong id="history-count-requests">—</strong><span>Requests</span></div>
+  <div class="history-stat"><strong id="history-count-documents">—</strong><span>Documents</span></div>
+</div>
+<form id="history-filters" class="history-filters" role="search">
+  <label class="history-control history-search"><span>Search</span><input id="history-query" class="f" type="search" maxlength="200" placeholder="Request number, form or filename…" autocomplete="off"></label>
+  <label class="history-control"><span>Show</span><select id="history-kind" class="f">
+    <option value="all">All records</option><option value="request">Requests</option><option value="document">Documents</option>
+  </select></label>
+  <label class="history-control"><span>Status</span><select id="history-status" class="f">
+    <option value="">Any status</option>
+    <optgroup label="Requests"><option value="submitted">Submitted</option><option value="in_review">In review</option><option value="needs_info">Action required</option><option value="approved">Approved</option><option value="rejected">Rejected</option></optgroup>
+    <optgroup label="Documents"><option value="uploaded">Uploaded</option><option value="processed">Processed</option><option value="failed">Failed</option></optgroup>
+  </select></label>
+  <label class="history-control"><span>Order</span><select id="history-sort" class="f"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label>
+  <button type="reset" class="btn sec sm history-reset">Reset</button>
+</form>
+<div class="history-heading"><h3>Records <span id="history-matches" class="muted"></span></h3></div>
+<div id="history-error" class="msg" role="alert" aria-live="polite"></div>
+<div id="history-list" class="history-list" aria-live="polite"><div class="empty">Loading your history…</div></div>
+<div id="history-detail" class="detail history-detail" aria-live="polite"></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='history.js') }}"></script>{% endblock %}

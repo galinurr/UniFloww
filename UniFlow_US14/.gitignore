@@ -1,0 +1,36 @@
+# --- secrets: never commit real credentials ---
+.env
+.env.*
+!.env.example
+!.env.gmail.example
+*.pem
+*.key
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# --- virtual environments ---
+.venv/
+venv/
+env/
+
+# --- local artifacts ---
+*.log
+*.sqlite
+*.db
+instance/
+*.zip
+node_modules/
+
+# --- OS / editors ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

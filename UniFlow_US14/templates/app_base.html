@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap wide" id="workspace">
+ <div class="app">
+  <div class="bar"><span class="dots"><i style="background:#ff7468"></i><i style="background:#ffc553"></i><i style="background:#59ca7a"></i></span><span>workspace.uniflow · SDU</span><span>{{ user.email }}</span></div>
+  <div class="layout">
+   <aside>
+    <div class="aside-label">WORKSPACE</div>
+    {% if user.role.value in ('staff', 'admin') %}
+    <a class="it {% if active == 'inbox' %}on{% endif %}" href="{{ url_for('workflows.inbox') }}">Incoming requests</a>
+    {% endif %}
+    {% if user.role.value == 'admin' %}
+    <a class="it {% if active == 'workflows' %}on{% endif %}" href="{{ url_for('workflows.workflows') }}">Document workflows</a>
+    <a class="it {% if active == 'analytics' %}on{% endif %}" href="{{ url_for('analytics.dashboard') }}">Analytics</a>
+    <a class="it {% if active == 'students' %}on{% endif %}" href="{{ url_for('students.student_list') }}">Students</a>
+    {% endif %}
+    <a class="it {% if active == 'documents' %}on{% endif %}" href="{{ url_for('pages.workspace') }}" {% if active == 'documents' %}aria-current="page"{% endif %}><span>📄 Documents</span></a>
+    <a class="it {% if active == 'search' %}on{% endif %}" href="{{ url_for('pages.search_page') }}" {% if active == 'search' %}aria-current="page"{% endif %}><span>🔎 Smart search</span></a>
+    <a class="it {% if active == 'forms' %}on{% endif %}" href="{{ url_for('pages.forms') }}" {% if active == 'forms' %}aria-current="page"{% endif %}><span>📋 Find a form</span></a>
+    <a class="it {% if active == 'assistant' %}on{% endif %}" href="{{ url_for('pages.assistant') }}" {% if active == 'assistant' %}aria-current="page"{% endif %}><span>💬 Ask the assistant</span></a>
+    <a class="it {% if active == 'requests' %}on{% endif %}" href="{{ url_for('pages.requests_page') }}" {% if active == 'requests' %}aria-current="page"{% endif %}><span>📨 My requests</span></a>
+    <a class="it {% if active == 'history' %}on{% endif %}" href="{{ url_for('pages.history_page') }}" {% if active == 'history' %}aria-current="page"{% endif %}><span>🕘 My history</span></a>
+    <a class="it {% if active == 'notifications' %}on{% endif %}" href="{{ url_for('pages.notifications_page') }}" {% if active == 'notifications' %}aria-current="page"{% endif %}><span>🔔 Notifications</span><small class="badge" id="notif-badge" hidden></small></a>
+    <a class="it {% if active == 'profile' %}on{% endif %}" href="{{ url_for('pages.profile') }}" {% if active == 'profile' %}aria-current="page"{% endif %}><span>👤 My profile</span></a>
+    <a class="it" href="{{ url_for('pages.welcome') }}"><span>🧭 Getting started</span></a>
+   </aside>
+   <div class="main">
+    {% if user.role.value in ('staff', 'admin') %}
+    <div class="workflow-mobile"><a href="{{ url_for('workflows.inbox') }}">Incoming requests</a>
+    {% if user.role.value == 'admin' %}<a href="{{ url_for('workflows.workflows') }}">Document workflows</a>
+    <a href="{{ url_for('analytics.dashboard') }}">Analytics</a>
+    <a href="{{ url_for('students.student_list') }}">Students</a>{% endif %}</div>
+    {% endif %}
+    {% block main %}{% endblock %}
+   </div>
+  </div>
+ </div>
+</div>
+<script>
+// US10: unread notifications badge in the sidebar
+(function () {
+  var badge = document.getElementById('notif-badge');
+  function refresh() {
+    fetch('/api/notifications/unread-count', { headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) return;
+        badge.textContent = d.unread > 9 ? '9+' : String(d.unread);
+        badge.hidden = !d.unread;
+      }).catch(function () {});
+  }
+  window.uniflowRefreshBadge = refresh;
+  refresh();
+  setInterval(refresh, 30000);
+})();
+</script>
+{% endblock %}

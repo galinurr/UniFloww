@@ -1,0 +1,21 @@
+{% extends "app_base.html" %}
+{% block title %}Incoming requests{% endblock %}
+{% block main %}
+<h2>Incoming requests</h2>
+<form class="history-filters">
+  <label class="history-control">Department<select name="department" class="f"><option value="">All departments</option>
+  {% for d in departments %}<option value="{{ d.code }}" {% if d.code == department %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></label>
+  <label class="history-control">Status<select name="status" class="f"><option value="">All statuses</option>
+  {% for s, label in labels.items() %}<option value="{{ s.value }}" {% if s.value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+  <button class="btn sm">Filter</button>
+</form>
+<div class="workflow-list">
+{% for req, sender in page.items %}
+<article><h3><a href="{{ url_for('.incoming', req_id=req.id) }}">{{ req.display_number }} · {{ req.form_title }}</a></h3>
+<p>{{ sender }} · {{ req.department.name if req.department else 'Unassigned' }} · {{ labels[req.status] }}</p>
+<time datetime="{{ req.submitted_at.isoformat() }}">{{ req.submitted_at.strftime('%Y-%m-%d %H:%M %Z') }}</time></article>
+{% else %}<p class="empty">No incoming requests match these filters.</p>{% endfor %}
+</div>
+{% if page.has_prev %}<a class="btn sec sm" href="{{ url_for('.inbox', page=page.prev_num, status=status, department=department) }}">Previous</a>{% endif %}
+{% if page.has_next %}<a class="btn sec sm" href="{{ url_for('.inbox', page=page.next_num, status=status, department=department) }}">Next</a>{% endif %}
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "app_base.html" %}
+{% block title %}Document analytics{% endblock %}
+{% block main %}
+<div class="panel-top">
+  <div><div class="eyebrow">ADMINISTRATION</div><h2>Document analytics</h2></div>
+  <a class="btn sm" href="{{ export_url }}">Export CSV</a>
+</div>
+<p class="hint">Statistics include processed documents marked as reviewed and attached to requests with a status update. Department and status are taken from the latest request using each document.</p>
+
+<form class="analytics-filters" method="get">
+  <label>Processed from<input class="f" type="date" name="from" value="{{ date_from }}"></label>
+  <label>Processed through<input class="f" type="date" name="to" value="{{ date_to }}"></label>
+  <button class="btn sm">Apply dates</button>
+  <a class="btn sec sm" href="{{ url_for('analytics.dashboard') }}">Clear</a>
+</form>
+
+<section class="analytics-kpis" aria-label="Summary">
+  <article><span>Reviewed processed documents</span><strong>{{ data.total }}</strong></article>
+  <article><span>Average processing time</span><strong>{% if data.average_hours is not none %}{{ data.average_hours }} h{% else %}—{% endif %}</strong></article>
+  <article><span>Open request backlog</span><strong>{{ data.backlog|sum(attribute='value') }}</strong></article>
+</section>
+
+{% macro bars(rows, empty_message) %}
+  {% if rows %}
+  <div class="analytics-bars">
+    {% for row in rows %}
+    <div class="analytics-bar-row">
+      <span class="analytics-label" title="{{ row.label }}">{{ row.label }}</span>
+      <span class="analytics-track"><span class="analytics-fill" style="width: {{ row.percent }}%"></span></span>
+      <strong>{{ row.value }}</strong>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}<p class="empty">{{ empty_message }}</p>{% endif %}
+{% endmacro %}
+
+<div class="analytics-grid">
+  <section class="analytics-card"><h3>Documents by type</h3>{{ bars(data.by_type, "No reviewed documents in this period.") }}</section>
+  <section class="analytics-card"><h3>Documents by department</h3>{{ bars(data.by_department, "No department data in this period.") }}</section>
+  <section class="analytics-card"><h3>Documents by request status</h3>{{ bars(data.by_status, "No updated requests with reviewed documents.") }}</section>
+  <section class="analytics-card"><h3>Processed over time</h3>{{ bars(data.by_period, "No processed documents in this period.") }}</section>
+  <section class="analytics-card analytics-card-wide">
+    <h3>Current backlog by department</h3>
+    {% if data.backlog %}
+    <div class="analytics-bars">
+      {% for row in data.backlog %}
+      <div class="analytics-bar-row">
+        <span class="analytics-label" title="{{ row.label }}">{{ row.label }}</span>
+        <span class="analytics-track"><span class="analytics-fill" style="width: {{ row.percent }}%"></span></span>
+        <strong>{{ row.value }}</strong>
+        <small>{{ row.submitted }} submitted · {{ row.in_review }} in review · {{ row.needs_info }} needs information</small>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}<p class="empty">No open requests.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "app_base.html" %}
+{% block title %}Add student{% endblock %}
+{% block main %}
+<a href="{{ url_for('students.student_list') }}">← Students</a>
+<h2>Add student</h2>
+<p class="hint">The account will be marked verified and can sign in immediately with the initial password.</p>
+{% for message in get_flashed_messages() %}<p class="student-message" role="alert">{{ message }}</p>{% endfor %}
+<form method="post" class="student-form">
+  <input type="hidden" name="token" value="{{ session.workflow_token }}">
+  <label>Full name<input class="f" name="full_name" maxlength="120" required value="{{ values.full_name }}"></label>
+  <label>University email<input class="f" type="email" name="email" maxlength="254" required value="{{ values.email }}"></label>
+  <label>Initial password<input class="f" type="password" name="password" minlength="8" maxlength="256" required autocomplete="new-password"></label>
+  <p class="fine left">Share the initial password with the student through a secure channel.</p>
+  <button class="btn">Create student account</button>
+</form>
+{% endblock %}
