@@ -13,7 +13,7 @@ import logging
 import re
 
 from . import rules
-from .llm import AIProviderError, AnthropicProvider
+from .llm import AIProviderError, GeminiProvider
 from .schema import (
     DOC_TYPES,
     FALLBACK_TYPE,
@@ -32,26 +32,27 @@ def _settings():
     try:
         from flask import current_app
         cfg = current_app.config
-        return (cfg.get("ANTHROPIC_API_KEY"), cfg.get("ANTHROPIC_MODEL"),
-                cfg.get("AI_CONFIDENCE_THRESHOLD", DEFAULT_THRESHOLD))
+        return cfg, cfg.get("AI_CONFIDENCE_THRESHOLD", DEFAULT_THRESHOLD)
     except RuntimeError:  # outside an app context (e.g. a quick script)
-        return None, None, DEFAULT_THRESHOLD
+        return {}, DEFAULT_THRESHOLD
 
 
 def get_llm_provider():
-    """Return the LLM provider or None. Tests monkeypatch this function."""
-    api_key, model, _ = _settings()
+    """Return the Gemini provider, or None when GEMINI_API_KEY is not set.
+    Tests monkeypatch this function."""
+    cfg, _ = _settings()
+    api_key = cfg.get("GEMINI_API_KEY")
     if not api_key:
         return None
     try:
-        return AnthropicProvider(api_key, model)
+        return GeminiProvider(api_key, cfg.get("GEMINI_MODEL") or "gemini-2.5-flash")
     except AIProviderError as exc:
-        log.warning("LLM provider unavailable, using rules: %s", exc)
+        log.warning("Gemini unavailable, using rules: %s", exc)
         return None
 
 
 def threshold():
-    return _settings()[2]
+    return _settings()[1]
 
 
 # ---------------------------------------------------------------------------
