@@ -63,8 +63,8 @@ class BaseConfig:
             "SESSION_COOKIE_SAMESITE": "Lax",
             "SESSION_COOKIE_SECURE": False,
             # --- AI ---
-            "ANTHROPIC_API_KEY": os.environ.get("ANTHROPIC_API_KEY") or None,
-            "ANTHROPIC_MODEL": os.environ.get("ANTHROPIC_MODEL", "claude-haiku-4-5-20251001"),
+            "GEMINI_API_KEY": os.environ.get("GEMINI_API_KEY") or None,
+            "GEMINI_MODEL": os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"),
             "AI_CONFIDENCE_THRESHOLD": float(os.environ.get("AI_CONFIDENCE_THRESHOLD", "0.5")),
             # --- Registration rules ---
             # Students must use a university mailbox: name@sdu.edu.kz or name@<sub>.sdu.edu.kz.
@@ -118,7 +118,7 @@ class TestingConfig(BaseConfig):
     def load(cls):
         cfg = super().load()
         cfg["SECRET_KEY"] = "testing-only-secret-key"
-        cfg["ANTHROPIC_API_KEY"] = None  # tests are always offline and deterministic
+        cfg["GEMINI_API_KEY"] = None  # tests are always offline and deterministic
         cfg["MAIL_BACKEND"] = "memory"   # emails are collected in app.extensions["mail_outbox"]
         cfg["STUDENT_EMAIL_DOMAIN"] = "sdu.edu.kz"
         cfg["VERIFICATION_CODE_TTL_MINUTES"] = 15
